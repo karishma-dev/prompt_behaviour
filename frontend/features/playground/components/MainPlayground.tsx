@@ -63,71 +63,69 @@ export function MainPlayground() {
 			{/* Right Column: Controls & View */}
 			<div className='lg:col-span-4 space-y-6'>
 				<ControlsPanel config={config} onUpdate={updateConfig} />
-
-				<div className='sticky top-6'>
-					<Card className='p-0 border-slate-200'>
-						<Tabs
-							value={activeTab}
-							onValueChange={setActiveTab}
-							items={[
-								{ label: "Result", value: "response" },
-								{ label: "Compare", value: "compare" },
-								{ label: "Log", value: "history" },
-							]}
-							className='p-1.5 bg-slate-50 border-b border-border rounded-none'
-						/>
-
-						<div className='p-5 max-h-[600px] overflow-y-auto'>
-							{activeTab === "response" && (
-								<div className='space-y-4'>
-									<ResponseDisplay run={lastRun} isLoading={isLoading} />
-									{lastRun && (
-										<div className='flex space-x-2'>
-											<Button
-												variant='outline'
-												size='sm'
-												className='flex-1'
-												onClick={() => addToCompare(lastRun)}
-											>
-												<Plus className='mr-1.5 h-3.5 w-3.5' /> Compare
-											</Button>
-											<Button
-												variant='outline'
-												size='sm'
-												className='flex-1'
-												onClick={handleSaveTemplate}
-											>
-												<Save className='mr-1.5 h-3.5 w-3.5' /> Save
-											</Button>
-										</div>
-									)}
-								</div>
-							)}
-
-							{activeTab === "compare" && (
-								<CompareView
-									runs={comparedRuns}
-									onRemove={removeFromCompare}
-									onClear={clearCompare}
-								/>
-							)}
-
-							{activeTab === "history" && (
-								<ExperimentLog
-									history={history}
-									onDelete={deleteFromHistory}
-									onClear={clearHistory}
-									onSelect={(run) => {
-										updateConfig(run.config);
-										// setActiveTab("response");
-									}}
-								/>
-							)}
-						</div>
-					</Card>
-				</div>
 			</div>
+			<div className='lg:col-span-12'>
+				<Card className='p-0 border-slate-200'>
+					<Tabs
+						value={activeTab}
+						onValueChange={setActiveTab}
+						items={[
+							{ label: "Result", value: "response" },
+							{ label: "Compare", value: "compare" },
+							{ label: "Log", value: "history" },
+						]}
+						className='p-1.5 bg-slate-50 border-b border-border rounded-none'
+					/>
 
+					<div className='p-5 max-h-[600px] overflow-y-auto'>
+						{activeTab === "response" && (
+							<div className='space-y-4'>
+								<ResponseDisplay run={lastRun} isLoading={isLoading} />
+								{lastRun && (
+									<div className='flex space-x-2'>
+										<Button
+											variant='outline'
+											size='sm'
+											className='flex-1'
+											onClick={() => addToCompare(lastRun)}
+										>
+											<Plus className='mr-1.5 h-3.5 w-3.5' /> Compare
+										</Button>
+										<Button
+											variant='outline'
+											size='sm'
+											className='flex-1'
+											onClick={handleSaveTemplate}
+										>
+											<Save className='mr-1.5 h-3.5 w-3.5' /> Save
+										</Button>
+									</div>
+								)}
+							</div>
+						)}
+
+						{activeTab === "compare" && (
+							<CompareView
+								runs={comparedRuns}
+								onRemove={removeFromCompare}
+								onClear={clearCompare}
+							/>
+						)}
+
+						{activeTab === "history" && (
+							<ExperimentLog
+								history={history}
+								onDelete={deleteFromHistory}
+								onClear={clearHistory}
+								onSelect={(run) => {
+									updateConfig(run.config);
+									// setActiveTab("response");
+								}}
+							/>
+						)}
+					</div>
+				</Card>
+			</div>
 			<div className='lg:col-span-12 pt-8 border-t border-slate-100'>
 				<TemplatesLibrary
 					templates={templates}

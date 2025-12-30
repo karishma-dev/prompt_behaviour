@@ -7,30 +7,28 @@ export function useRunPrompt() {
 
 	const runPrompt = useCallback(async (config: PlaygroundConfig) => {
 		setIsLoading(true);
+		try {
+			// Call the backend API (instead of local mock)
+			const response = await fetch("http://localhost:8001/api/run", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ config }), // Send PlaygroundConfig as { config: ... }
+			});
 
-		// Simulate API latency
-		await new Promise((resolve) => setTimeout(resolve, 1500));
+			if (!response.ok) {
+				throw new Error(`API error: ${response.status} ${response.statusText}`);
+			}
 
-		const mockResponse = `This is a mock response demonstrating how the model might behave with:
-- System Prompt: "${config.systemPrompt.slice(0, 30)}..."
-- Temperature: ${config.temperature}
-- Mode: ${config.mode.toUpperCase()}
-
-The Prompt Behavior Playground helps you analyze these variables across multiple runs to find the optimal configuration for your use case.`;
-
-		const newRun: ExperimentRun = {
-			id: crypto.randomUUID(),
-			timestamp: new Date().toISOString(),
-			config: { ...config },
-			response: mockResponse,
-			latency: Math.floor(Math.random() * 500) + 200,
-			provider: "Mock Provider",
-			model: "gpt-4o-mock",
-		};
-
-		setLastRun(newRun);
-		setIsLoading(false);
-		return newRun;
+			const experimentRun: ExperimentRun = await response.json(); // Backend returns ExperimentRun
+			setLastRun(experimentRun);
+			setIsLoading(false);
+			return experimentRun;
+		} catch (error) {
+			console.error("Run failed:", error);
+			setIsLoading(false);
+			// TODO: Add error state/UI feedback later
+			throw error;
+		}
 	}, []);
 
 	return {
