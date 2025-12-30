@@ -1,57 +1,58 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { PlaygroundConfig } from "@/lib/types";
 
-const STORAGE_KEY = "prompt_playground_templates";
-
 export interface PromptTemplate {
-	id: string;
+	id: number;
 	name: string;
-	description?: string;
 	config: PlaygroundConfig;
-	createdAt: string;
 }
+
+const API_BASE = "http://localhost:8001/api";
 
 export function useTemplates() {
 	const [templates, setTemplates] = useState<PromptTemplate[]>([]);
 
-	useEffect(() => {
-		const saved = localStorage.getItem(STORAGE_KEY);
-		if (saved) {
-			try {
-				setTemplates(JSON.parse(saved));
-			} catch (e) {
-				console.error("Failed to parse templates", e);
+	const fetchTemplates = useCallback(async () => {
+		try {
+			const response = await fetch(`${API_BASE}/templates`);
+			if (response.ok) {
+				const data = await response.json();
+				setTemplates(data);
 			}
+		} catch (error) {
+			console.error("Failed to fetch templates:", error);
 		}
 	}, []);
 
+	useEffect(() => {
+		fetchTemplates();
+	}, [fetchTemplates]);
+
 	const saveTemplate = useCallback(
-		(name: string, config: PlaygroundConfig, description?: string) => {
-			const newTemplate: PromptTemplate = {
-				id: crypto.randomUUID(),
-				name,
-				description,
-				config: { ...config },
-				createdAt: new Date().toISOString(),
-			};
-
-			setTemplates((prev) => {
-				const updated = [newTemplate, ...prev];
-				localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-				return updated;
-			});
-
-			return newTemplate;
+		async (name: string, config: PlaygroundConfig) => {
+			try {
+				const response = await fetch(`${API_BASE}/templates`, {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ name, config }),
+				});
+				if (response.ok) {
+					fetchTemplates();
+				}
+			} catch (error) {
+				console.error("Failed to save template:", error);
+			}
 		},
-		[]
+		[fetchTemplates]
 	);
 
-	const deleteTemplate = useCallback((id: string) => {
-		setTemplates((prev) => {
-			const updated = prev.filter((t) => t.id !== id);
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-			return updated;
-		});
+	const deleteTemplate = useCallback(async (id: number) => {
+		try {
+			await fetch(`${API_BASE}/templates/${id}`, { method: "DELETE" });
+			setTemplates((prev) => prev.filter((t) => t.id !== id));
+		} catch (error) {
+			console.error("Failed to delete template:", error);
+		}
 	}, []);
 
 	return {

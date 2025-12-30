@@ -6,7 +6,7 @@ import type { PromptTemplate } from "../hooks/useTemplates";
 
 interface TemplatesLibraryProps {
 	templates: PromptTemplate[];
-	onDelete: (id: string) => void;
+	onDelete: (id: number) => void;
 	onLoad: (template: PromptTemplate) => void;
 	onSave: () => void;
 }

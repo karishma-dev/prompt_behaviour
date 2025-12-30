@@ -1,7 +1,7 @@
 import asyncio
 import random
 from typing import Tuple, Dict, Any
-from schemas.run import PlaygroundConfig
+from ..schemas.run import PlaygroundConfig
 
 class MockAdapter:
     async def generate(self, prompt: str, config: PlaygroundConfig) -> Tuple[str, Dict[str, Any]]:

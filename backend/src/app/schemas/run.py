@@ -1,6 +1,5 @@
 from typing import List, Optional, Dict, Any
 from pydantic import BaseModel
-from datetime import datetime
 
 class FewShotExample(BaseModel):
     id: Optional[str] = None
@@ -30,3 +29,22 @@ class ExperimentRun(BaseModel):
     latencyMs: int
     tokens: Optional[Dict[str, int]] = None
     meta: Optional[Dict[str, Any]] = None
+
+class TemplateRequest(BaseModel):
+    name: str
+    config: PlaygroundConfig
+
+class BatchRunRequest(BaseModel):
+    runs: List[PlaygroundConfig]
+    strategy: str = "parallel"
+    maxConcurrency: Optional[int] = 5
+
+class JobStatusResponse(BaseModel):
+    id: str
+    status: str
+    progress: Dict[str, int]
+    results: Optional[List[ExperimentRun]] = None
+    queuedAt: str
+    startedAt: Optional[str] = None
+    completedAt: Optional[str] = None
+

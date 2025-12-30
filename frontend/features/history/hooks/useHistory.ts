@@ -1,43 +1,60 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { ExperimentRun } from "@/lib/types";
 
-const STORAGE_KEY = "prompt_playground_history";
+const API_BASE = "http://localhost:8001/api";
 
 export function useHistory() {
 	const [history, setHistory] = useState<ExperimentRun[]>([]);
 
-	// Load from localStorage on mount
-	useEffect(() => {
-		const saved = localStorage.getItem(STORAGE_KEY);
-		if (saved) {
-			try {
-				setHistory(JSON.parse(saved));
-			} catch (e) {
-				console.error("Failed to parse history", e);
+	const fetchHistory = useCallback(async () => {
+		try {
+			const response = await fetch(`${API_BASE}/experiments?limit=50`);
+			if (response.ok) {
+				const runs = await response.json();
+				setHistory(
+					runs.map((r: any) => ({
+						id: r.id,
+						timestamp: r.timestamp,
+						config: r.config,
+						response: r.response,
+						provider: r.provider || "unknown",
+						model: r.model || "unknown",
+						latencyMs: r.latencyMs || 0,
+						tokens: r.tokens,
+						meta: r.meta,
+					}))
+				);
 			}
+		} catch (error) {
+			console.error("Failed to fetch history:", error);
 		}
 	}, []);
 
-	const addToHistory = useCallback((run: ExperimentRun) => {
-		setHistory((prev) => {
-			const updated = [run, ...prev].slice(0, 50); // Keep last 50
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-			return updated;
-		});
+	useEffect(() => {
+		fetchHistory();
+	}, [fetchHistory]);
+
+	const addToHistory = useCallback(
+		(run: ExperimentRun) => {
+			setHistory((prev) => [run, ...prev]);
+			fetchHistory();
+		},
+		[fetchHistory]
+	);
+
+	const deleteFromHistory = useCallback(async (id: string) => {
+		try {
+			await fetch(`${API_BASE}/experiments/${id}`, { method: "DELETE" });
+			setHistory((prev) => prev.filter((r) => r.id !== id));
+		} catch (error) {
+			console.error("Failed to delete run:", error);
+		}
 	}, []);
 
-	const deleteFromHistory = useCallback((id: string) => {
-		setHistory((prev) => {
-			const updated = prev.filter((run) => run.id !== id);
-			localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-			return updated;
-		});
-	}, []);
-
-	const clearHistory = useCallback(() => {
+	const clearHistory = useCallback(async () => {
 		setHistory([]);
-		localStorage.removeItem(STORAGE_KEY);
-	}, []);
+		fetchHistory();
+	}, [fetchHistory]);
 
 	return {
 		history,
