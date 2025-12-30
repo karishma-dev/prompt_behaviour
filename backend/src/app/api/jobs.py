@@ -5,7 +5,7 @@ from ..db.base import get_session
 from ..db.crud import create_job, get_job_by_id, updated_job_status, get_jobs
 from ..schemas.run import BatchRunRequest, ExperimentRun, JobStatusResponse
 from ..services.job_tasks import run_batch_job_task
-from config.redis import experiment_queue
+from src.config.redis import experiment_queue
 from datetime import datetime
 
 jobs_router = APIRouter()
